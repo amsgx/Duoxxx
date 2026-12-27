@@ -1,6 +1,6 @@
 "use strict";
 
-const CATEGORIES = ["Deseos y fantasías", "Ritmo y frecuencia", "Comunicación y límites", "Roles y dinámicas", "Experiencias compartidas", "Expectativas a futuro", "Fetiches"];
+const CATEGORIES = ["Deseos y fantasías", "Ritmo y frecuencia", "Comunicación y límites", "Roles y dinámicas", "Experiencias compartidas", "Expectativas a futuro", "Fetiches", "BDSM", "Swinger y no monogamia"];
 
 // De 3 a 5 opciones por escala, ordenadas de un extremo al otro.
 const SCALES = {
@@ -8,7 +8,8 @@ const SCALES = {
   acuerdo: ["Muy en desacuerdo", "En desacuerdo", "Neutral", "De acuerdo", "Muy de acuerdo"],
   frecuencia: ["Nunca", "Rara vez", "A veces", "A menudo", "Siempre"],
   ritmo: ["Menos de una vez al mes", "1 a 3 veces al mes", "1 o 2 veces por semana", "3 o 4 veces por semana", "Casi a diario"],
-  rol: ["Siempre yo", "Casi siempre yo", "Nos alternamos", "Casi siempre mi pareja", "Siempre mi pareja"]
+  rol: ["Siempre yo", "Casi siempre yo", "Nos alternamos", "Casi siempre mi pareja", "Siempre mi pareja"],
+  practica: ["Es un límite para mí", "Prefiero que no", "Tengo curiosidad", "Me gustaría", "Me encanta"]
 };
 
 // [categoría, peso 1-3, escala, pregunta]. Las de escala "rol" puntúan por complemento.
@@ -52,7 +53,25 @@ const QUESTIONS = [
   [6, 2, "interes", "Ataduras suaves y consensuadas"],
   [6, 1, "interes", "Lencería, disfraces o prendas especiales"],
   [6, 1, "interes", "Atención especial a los pies"],
-  [6, 2, "interes", "Azotes suaves y consensuados"]
+  [6, 2, "interes", "Azotes suaves y consensuados"],
+    [7, 3, "practica", "Atar a mi pareja o que me ate"],
+  [7, 3, "practica", "Juegos de dominación y sumisión"],
+  [7, 2, "practica", "Dar o recibir nalgadas, fusta o látigo"],
+  [7, 2, "practica", "Usar esposas, mordaza o collar"],
+  [7, 2, "practica", "Jugar con cera o hielo"],
+  [7, 2, "practica", "Control o negación del orgasmo"],
+  [8, 3, "practica", "Tener un trío con otra persona"],
+  [8, 3, "practica", "Intercambiar parejas con otra pareja"],
+  [8, 2, "practica", "Visitar un club swinger"],
+  [8, 2, "practica", "Tener sexo mientras otras personas adultas miran con consentimiento"],
+  [8, 2, "practica", "Ver a mi pareja con otra persona, con acuerdo de todos"],
+  [6, 2, "practica", "Sexo oral"],
+  [6, 2, "practica", "Sexo anal"],
+  [6, 2, "practica", "Usar un arnés o invertir los papeles en la penetración"],
+  [6, 2, "practica", "Grabarnos o tomarnos fotos íntimas, solo para nosotros"],
+  [6, 1, "practica", "Lenguaje sucio o humillación verbal acordada"],
+  [6, 1, "practica", "Juegos de rol tabú entre personajes adultos (jefe y empleado, médico y paciente)"],
+  [6, 1, "practica", "Prendas de látex o cuero"]
 ];
 
 const RANGES = [
@@ -109,8 +128,8 @@ function show(...nodes) {
 
 function start(partner) {
   const intro = partner
-    ? "Tu pareja ya respondió. Contesta las mismas preguntas y verán cuánto coinciden. Verás sus respuestas en las mayores diferencias."
-    : "Responde por tu cuenta, envía el enlace a tu pareja y descubran en qué coinciden. Tu pareja podrá ver tus respuestas donde más difieran.";
+    ? "Tu pareja ya respondió. Contesta las mismas preguntas y verán en qué coinciden."
+    : "Responde por tu cuenta, envía el enlace a tu pareja y descubran en qué coinciden. El enlace contiene tus respuestas codificadas, no cifradas.";
   show(
     el("h1", partner ? "Ahora te toca a ti" : "Dos respuestas, una conversación"),
     el("p", intro),
@@ -214,21 +233,19 @@ function result(first, second) {
     nodes.push(block);
   });
 
-  const top = items.filter((item) => item.score < 1)
-    .sort((a, b) => a.score - b.score || b.weight - a.weight)
-    .slice(0, 5);
-  nodes.push(el("h2", "Mayores diferencias"));
-  if (!top.length) nodes.push(el("p", "No hay diferencias: coinciden en todo."));
+    const matches = items.filter((item) => item.score === 1);
+  nodes.push(el("h2", `Coincidencias (${matches.length})`));
+  if (!matches.length) nodes.push(el("p", "Esta vez no hubo coincidencias exactas."));
 
-  top.forEach(({ i }) => {
+  matches.forEach(({ i }) => {
     const [, , scale, text] = QUESTIONS[i];
     const card = el("section", "", { class: "diff" });
-    card.append(
-      el("h3", text),
-      el("p", "Persona 1: " + SCALES[scale][first[i]]),
-      el("p", "Persona 2 (tú): " + SCALES[scale][second[i]])
-    );
-    if (scale === "rol") card.append(el("p", "«Yo» y «mi pareja» se refieren a quien respondió.", { class: "hint" }));
+    card.append(el("h3", text));
+    if (scale === "rol") {
+      card.append(el("p", `Se complementan. Tú: ${SCALES[scale][second[i]]}. Tu pareja: ${SCALES[scale][first[i]]}.`));
+    } else {
+      card.append(el("p", "Ambos: " + SCALES[scale][second[i]]));
+    }
     nodes.push(card);
   });
 
