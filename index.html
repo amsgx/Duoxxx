@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src data:; connect-src 'none'; form-action 'none'">
+  <title>A dúo: compatibilidad íntima para parejas</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <header>
+    <span class="brand"><span class="rings" aria-hidden="true"></span>A dúo</span>
+    <button type="button" id="theme" class="secondary" aria-pressed="false">Modo oscuro</button>
+  </header>
+  <aside class="privacy" aria-label="Privacidad">
+    <p><strong>No guardamos nada.</strong> Todo ocurre en tu navegador: sin servidor propio, registro, cookies ni analítica. Tus respuestas viajan dentro del enlace; quien lo tenga puede descifrarlas, así que envíalo solo a tu pareja.</p>
+    <button type="button" id="close" class="secondary">Entendido</button>
+  </aside>
+  <main id="main" tabindex="-1">
+    <noscript><p>Necesitas activar JavaScript para usar el cuestionario.</p></noscript>
+    <div id="app"></div>
+  </main>
+  <p id="status" class="sr" role="status"></p>
+  <script src="app.js"></script>
+</body>
+</html>
